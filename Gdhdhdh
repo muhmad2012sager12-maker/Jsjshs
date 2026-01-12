@@ -1,0 +1,91 @@
+local LP = game:GetService("Players").LocalPlayer
+local u, c = UDim2.new, Color3.fromRGB
+
+-- إنشاء الواجهة
+local G = Instance.new("ScreenGui", LP.PlayerGui); G.Name = "N60_Red_Toggle_Hub"; G.ResetOnSpawn = false
+
+-- [ زر المربع الصغير - برا الخلفية ]
+local ToggleBtn = Instance.new("TextButton", G)
+ToggleBtn.Size = u(0, 50, 0, 50)
+ToggleBtn.Position = u(0.02, 0, 0.4, 0) -- موقعه يسار الشاشة
+ToggleBtn.BackgroundColor3 = c(10, 0, 0)
+ToggleBtn.Text = "N60"
+ToggleBtn.TextColor3 = c(255, 0, 0)
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.TextSize = 14
+ToggleBtn.Draggable = true -- تقدر تحركه في أي مكان بالشاشة
+
+local TCorner = Instance.new("UICorner", ToggleBtn)
+local TStroke = Instance.new("UIStroke", ToggleBtn)
+TStroke.Color = c(255, 0, 0)
+TStroke.Thickness = 2
+
+-- [ القائمة الرئيسية ]
+local Main = Instance.new("Frame", G)
+Main.Size, Main.Position = u(0, 350, 0, 250), u(0.5, -175, 0.5, -125)
+Main.BackgroundColor3 = c(5, 0, 0)
+Main.Active = true
+Main.Draggable = true
+Main.Visible = true -- القائمة تبدأ ظاهرة
+Instance.new("UICorner", Main)
+local MStroke = Instance.new("UIStroke", Main); MStroke.Color = c(255, 0, 0); MStroke.Thickness = 2
+
+-- وظيفة الإخفاء والإظهار عند ضغط المربع
+ToggleBtn.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+    -- تأثير بسيط للزر لما تضغطه
+    ToggleBtn.BackgroundColor3 = Main.Visible and c(10,0,0) or c(255,0,0)
+    ToggleBtn.TextColor3 = Main.Visible and c(255,0,0) or c(0,0,0)
+end)
+
+-- العنوان داخل القائمة
+local Title = Instance.new("TextLabel", Main)
+Title.Size, Title.Text = u(1, 0, 0, 40), "N60 RED HUB"
+Title.TextColor3, Title.BackgroundTransparency = c(255, 0, 0), 1
+Title.Font = Enum.Font.GothamBold; Title.TextSize = 18
+
+-- [ 1. زر إظهار يوزرات اللاعبين ]
+local ESPBtn = Instance.new("TextButton", Main)
+ESPBtn.Size, ESPBtn.Position = u(0.9, 0, 0, 40), u(0.05, 0, 0.25, 0)
+ESPBtn.Text, ESPBtn.BackgroundColor3, ESPBtn.TextColor3 = "إظهار يوزرات اللاعبين", c(20, 0, 0), c(255, 255, 255)
+Instance.new("UICorner", ESPBtn); Instance.new("UIStroke", ESPBtn).Color = c(150, 0, 0)
+
+ESPBtn.MouseButton1Click:Connect(function()
+    for _, p in pairs(game:GetService("Players"):GetPlayers()) do
+        if p ~= LP and p.Character and p.Character:FindFirstChild("Head") then
+            local bill = Instance.new("BillboardGui", p.Character.Head)
+            bill.Size = u(0, 200, 0, 50); bill.AlwaysOnTop = true; bill.ExtentsOffset = Vector3.new(0, 3, 0)
+            local lbl = Instance.new("TextLabel", bill)
+            lbl.Size, lbl.Text = u(1, 0, 1, 0), p.Name .. " (@" .. p.DisplayName .. ")"
+            lbl.TextColor3, lbl.BackgroundTransparency = c(255, 0, 0), 1
+            lbl.Font, lbl.TextSize = Enum.Font.GothamBold, 14
+        end
+    end
+    ESPBtn.Text = "تم التفعيل ✅"
+end)
+
+-- [ 2. نظام تغيير الاسم الوهمي ]
+local NameInput = Instance.new("TextBox", Main)
+NameInput.Size, NameInput.Position = u(0.65, 0, 0, 40), u(0.05, 0, 0.5, 0)
+NameInput.PlaceholderText, NameInput.Text = "اكتب اسمك الوهمي..", ""
+NameInput.BackgroundColor3, NameInput.TextColor3 = c(15, 0, 0), c(255, 255, 255)
+Instance.new("UICorner", NameInput); Instance.new("UIStroke", NameInput).Color = c(150, 0, 0)
+
+local SetNameBtn = Instance.new("TextButton", Main)
+SetNameBtn.Size, SetNameBtn.Position = u(0.2, 0, 0, 40), u(0.73, 0, 0.5, 0)
+SetNameBtn.Text, SetNameBtn.BackgroundColor3, SetNameBtn.TextColor3 = "صح", c(150, 0, 0), c(255, 255, 255)
+Instance.new("UICorner", SetNameBtn)
+
+SetNameBtn.MouseButton1Click:Connect(function()
+    local char = LP.Character
+    if char and char:FindFirstChild("Head") then
+        if char.Head:FindFirstChild("FakeNameGui") then char.Head.FakeNameGui:Destroy() end
+        local bill = Instance.new("BillboardGui", char.Head)
+        bill.Name = "FakeNameGui"; bill.Size = u(0, 200, 0, 50); bill.AlwaysOnTop = true; bill.ExtentsOffset = Vector3.new(0, 3, 0)
+        local lbl = Instance.new("TextLabel", bill)
+        lbl.Size, lbl.Text = u(1, 0, 1, 0), NameInput.Text
+        lbl.TextColor3, lbl.BackgroundTransparency = c(255, 255, 255), 1
+        lbl.Font, lbl.TextStrokeTransparency, lbl.TextSize = Enum.Font.GothamBold, 0, 16
+    end
+end)
+
